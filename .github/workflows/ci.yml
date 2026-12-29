@@ -17,6 +17,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test the deterministic core
         run: cargo test --workspace
+      - name: Test model cache download and recovery
+        run: python3 -B -m unittest discover -s scripts/tests -v
 
   desktop:
     runs-on: macos-latest
