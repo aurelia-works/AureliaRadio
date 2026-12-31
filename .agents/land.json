@@ -1,0 +1,57 @@
+{
+  "trunk": "master",
+  "core": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "AGENTS.md",
+    "scripts/fetch-asr-model.sh",
+    "apps/desktop/package.json",
+    "apps/desktop/package-lock.json",
+    "apps/desktop/src-tauri/Cargo.toml",
+    "apps/desktop/src-tauri/Cargo.lock",
+    "apps/desktop/src-tauri/src/main.rs",
+    "plugin/*"
+  ],
+  "tests": [
+    "crates/radio-core/tests/*",
+    "*_tests.rs",
+    "*/tests.rs",
+    "*.test.ts",
+    "*.test.tsx",
+    "scripts/tests/*"
+  ],
+  "plant": [
+    {
+      "files": ["crates/radio-core/src/*.rs"],
+      "run": ["cargo", "test", "--locked", "--workspace"],
+      "invalid": "could not compile",
+      "timeout": 180
+    },
+    {
+      "files": ["apps/desktop/src/radio/*.ts"],
+      "run": ["node", "--experimental-strip-types", "--test", "src/radio"],
+      "cwd": "apps/desktop",
+      "timeout": 120
+    }
+  ],
+  "gate": [
+    {
+      "run": ["cargo", "test", "--locked", "--workspace"],
+      "count": "test result: ok\\. (\\d+) passed",
+      "min": 25,
+      "timeout": 300
+    },
+    {
+      "run": ["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"],
+      "cwd": "apps/desktop",
+      "timeout": 300
+    },
+    {
+      "run": ["npm", "run", "build"],
+      "cwd": "apps/desktop",
+      "count": "pass (\\d+)",
+      "min": 31,
+      "timeout": 300
+    }
+  ]
+}
