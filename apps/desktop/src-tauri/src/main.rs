@@ -345,11 +345,15 @@ fn spoken_text(text: &str) -> Option<String> {
 
 /// An English system voice, named so the Mac's speech language setting cannot swap it
 /// (a Mac set to Cantonese read the ATC lines as noise).
+#[cfg(any(test, target_os = "macos"))]
 const CONTROLLER_VOICE: &str = "Samantha";
 
-/// Arguments for `/usr/bin/say`: the voice, then the line read from stdin so it cannot be taken as a flag.
-fn say_args(voice: &str) -> [&str; 3] {
-    ["-v", voice, "--input-file=-"]
+/// The one way a line reaches `say`: a named voice, and the text on stdin so it cannot be taken as a flag.
+#[cfg(any(test, target_os = "macos"))]
+fn say_command() -> Command {
+    let mut say = Command::new("/usr/bin/say");
+    say.args(["-v", CONTROLLER_VOICE, "--input-file=-"]);
+    say
 }
 
 fn stop_speaker(child: &mut Option<Child>) {
@@ -412,8 +416,7 @@ fn speak_line(app: tauri::AppHandle, text: String, state: State<AppState>) -> Sp
     };
     #[cfg(target_os = "macos")]
     {
-        let Ok(mut child) = Command::new("/usr/bin/say")
-            .args(say_args(CONTROLLER_VOICE))
+        let Ok(mut child) = say_command()
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -484,7 +487,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{say_args, speech_model_installed, spoken_text, CONTROLLER_VOICE};
+    use super::{say_command, speech_model_installed, spoken_text};
     use std::fs;
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -524,9 +527,10 @@ mod tests {
 
     #[test]
     fn the_controller_voice_is_named_so_the_system_language_cannot_pick_it() {
-        assert_eq!(CONTROLLER_VOICE, "Samantha");
+        let say = say_command();
+        assert_eq!(say.get_program(), "/usr/bin/say");
         assert_eq!(
-            say_args(CONTROLLER_VOICE),
+            say.get_args().collect::<Vec<_>>(),
             ["-v", "Samantha", "--input-file=-"]
         );
     }

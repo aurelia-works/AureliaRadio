@@ -42,6 +42,12 @@
       "timeout": 300
     },
     {
+      "run": ["python", "-B", "-m", "unittest", "discover", "-s", "scripts/tests"],
+      "count": "Ran (\\d+) tests",
+      "min": 6,
+      "timeout": 120
+    },
+    {
       "run": ["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"],
       "cwd": "apps/desktop",
       "timeout": 300
@@ -50,7 +56,7 @@
       "run": ["npm", "run", "build"],
       "cwd": "apps/desktop",
       "count": "pass (\\d+)",
-      "min": 31,
+      "min": 32,
       "timeout": 300
     }
   ]
