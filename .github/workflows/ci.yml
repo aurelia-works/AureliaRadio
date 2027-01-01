@@ -37,9 +37,9 @@ jobs:
         working-directory: apps/desktop
         run: npm run build
       - uses: dtolnay/rust-toolchain@stable
-      - name: Check the Tauri shell
+      - name: Test the Tauri shell
         working-directory: apps/desktop/src-tauri
-        run: cargo check
+        run: cargo test --locked
 
   # The XPLM plugin needs the X-Plane SDK, which is not vendored.
   # Build it locally with plugin/AureliaRadioXPLM/build.sh.
