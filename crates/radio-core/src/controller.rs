@@ -86,6 +86,18 @@ impl Controller {
                 callsign,
                 destination,
             } if self.phase == Phase::ClearanceDelivery => {
+                // The composer can bypass the utterance parser and submit a
+                // clearance directly. Do not create or replace a flight with
+                // fields that have no ident at all (including punctuation).
+                if !callsign.bytes().any(|c| c.is_ascii_alphanumeric())
+                    || !destination.bytes().any(|c| c.is_ascii_alphanumeric())
+                {
+                    return self.respond(
+                        "Include your callsign and destination. Say again.".to_string(),
+                        false,
+                        None,
+                    );
+                }
                 let clearance = IfrClearance::new(callsign, destination, &self.airport);
                 let transmission = phraseology::clearance_issue(&clearance);
                 self.clearance = Some(clearance);

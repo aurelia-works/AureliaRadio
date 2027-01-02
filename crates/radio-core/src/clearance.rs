@@ -50,7 +50,29 @@ fn squawk_for(callsign: &str) -> String {
     let hash = callsign
         .bytes()
         .fold(0u32, |acc, b| acc.wrapping_mul(31).wrapping_add(b as u32));
-    format!("{:04}", 1000 + (hash % 6678))
+    // A transponder has four octal digits, not four decimal digits. Keep
+    // existing valid assignments stable; remap the old impossible codes.
+    let legacy = format!("{:04}", 1000 + (hash % 6678));
+    if is_normal_simulated_squawk(&legacy) {
+        return legacy;
+    }
+
+    // This is a single-flight simulator allocation, not a global allocator.
+    // Keep the ordinary generated range below 7000, and avoid special codes.
+    let mut code = 0o1000 + hash % (0o7000 - 0o1000);
+    loop {
+        let candidate = format!("{code:04o}");
+        if is_normal_simulated_squawk(&candidate) {
+            return candidate;
+        }
+        code += 1;
+    }
+}
+
+fn is_normal_simulated_squawk(code: &str) -> bool {
+    code.len() == 4
+        && code.bytes().all(|d| matches!(d, b'0'..=b'7'))
+        && !matches!(code, "0000" | "1200" | "2000" | "7000" | "7500" | "7600" | "7700")
 }
 
 #[cfg(test)]

@@ -44,7 +44,7 @@ impl Frequency {
 
         let whole: u32 = whole.parse().ok()?;
         let frac = format!("{frac:0<3}");
-        let khz = whole * 1000 + frac.parse::<u32>().ok()?;
+        let khz = whole.checked_mul(1000)?.checked_add(frac.parse::<u32>().ok()?)?;
         Self::from_khz(khz)
     }
 
